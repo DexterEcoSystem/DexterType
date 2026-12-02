@@ -21,12 +21,14 @@ public partial class TrainingView : UserControl
     bool _wrong;
     bool? _passed;
 
-    Brush _pending = Brushes.White, _done = Brushes.Gray, _err = Brushes.Red, _cur = Brushes.Blue;
+    Brush _pending = Brushes.White, _done = Brushes.Gray, _err = Brushes.Red, _cur = Brushes.Blue, _onCur = Brushes.White;
 
     public event Action? ExitRequested;
     public event Action? NextRequested;
+    public event Action? ProgressChanged;
 
     public Lesson? CurrentLesson => _spec?.Lesson;
+    public string LayoutId => _spec?.LayoutId ?? "";
 
     public TrainingView()
     {
@@ -42,21 +44,40 @@ public partial class TrainingView : UserControl
         _layout = KeyboardLayout.Get(spec.LayoutId);
         var st = App.Store.Data.Settings;
 
+        ApplyLanguage();
         TitleText.Text = spec.Title;
         HintText.Text = spec.Hint.Length > 0 ? spec.Hint : spec.Subtitle;
         KbPanel.Visibility = st.ShowKeyboard ? Visibility.Visible : Visibility.Collapsed;
         FingerRow.Visibility = st.ShowFingerHint ? Visibility.Visible : Visibility.Hidden;
-        Display.FontSize = st.FontSize;
-        Display.LineHeight = st.FontSize * 1.7;
-        Display.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        ApplyFont();
         Kb.SetLayout(_layout);
 
         _pending = Theme.Get("TextBrush");
         _done = Theme.Get("MutedBrush");
         _err = Theme.Get("BadBrush");
         _cur = Theme.Get("AccentBrush");
+        _onCur = Theme.Get("OnAccentBrush");
 
         Restart();
+    }
+
+    /// <summary>Подписи на языке интерфейса (см. Loc).</summary>
+    void ApplyLanguage()
+    {
+        FontDownBtn.ToolTip = Loc.T("Меньше текст", "Smaller text");
+        FontUpBtn.ToolTip = Loc.T("Больше текст", "Larger text");
+        RestartBtn.Content = Loc.T("Заново  (Esc)", "Restart  (Esc)");
+        ExitBtn.Content = Loc.T("К урокам", "To lessons");
+        ExitBtn2.Content = Loc.T("К урокам", "To lessons");
+        SpeedUnit.Text = Loc.T("зн/мин", "cpm");
+        AccUnit.Text = Loc.T("точность", "accuracy");
+        ErrUnit.Text = Loc.T("ошибки", "errors");
+        TimeUnit.Text = Loc.T("время", "time");
+        ResSpeedUnit.Text = Loc.T("зн/мин", "cpm");
+        ResAccUnit.Text = Loc.T("точность", "accuracy");
+        ResTimeUnit.Text = Loc.T("время", "time");
+        BtnRetry.Content = Loc.T("Повторить", "Retry");
+        BtnNext.Content = Loc.T("Далее  (Enter)", "Next  (Enter)");
     }
 
     void Restart()
@@ -145,10 +166,10 @@ public partial class TrainingView : UserControl
 
     string DiagnoseWrongKey(char c)
     {
-        if (Keyboard.IsKeyToggled(Key.CapsLock) && char.IsLetter(c)) return "Включён Caps Lock";
+        if (Keyboard.IsKeyToggled(Key.CapsLock) && char.IsLetter(c)) return Loc.T("Включён Caps Lock", "Caps Lock is on");
         var other = KeyboardLayout.Get(_layout.Id == "ru" ? "en" : "ru");
         if (char.IsLetter(c) && !_layout.Map.ContainsKey(c) && other.Map.ContainsKey(c))
-            return "Не та раскладка — переключите язык (Alt+Shift или Win+Пробел)";
+            return Loc.T("Не та раскладка — переключите язык (Alt+Shift или Win+Пробел)", "Wrong keyboard layout — switch the language (Alt+Shift or Win+Space)");
         return "";
     }
 
@@ -167,7 +188,7 @@ public partial class TrainingView : UserControl
         }
         else if (i == _s.Position && !_s.Finished)
         {
-            r.Foreground = Brushes.White;
+            r.Foreground = _onCur;
             r.Background = _wrong ? _err : _cur;
         }
         else
@@ -187,11 +208,11 @@ public partial class TrainingView : UserControl
         {
             var color = VirtualKeyboardColor(m.Key.Finger);
             FingerDot.Fill = new SolidColorBrush(color);
-            string name = KeyboardLayout.FingerNames[m.Key.Finger];
+            string name = Loc.Finger(m.Key.Finger);
             if (m.Shift)
             {
-                string shiftHand = m.Key.Finger <= 3 ? "правый" : "левый";
-                name += $"  ·  Shift — {shiftHand} мизинец";
+                string shiftHand = m.Key.Finger <= 3 ? Loc.T("правый", "right") : Loc.T("левый", "left");
+                name += Loc.T($"  ·  Shift — {shiftHand} мизинец", $"  ·  Shift — {shiftHand} pinky");
             }
             FingerText.Text = name;
         }
@@ -227,7 +248,7 @@ public partial class TrainingView : UserControl
         Progress.Value = _s.Text.Length == 0 ? 0 : _s.Position * 100.0 / _s.Text.Length;
 
         GoalText.Text = _spec.Lesson != null
-            ? $"Цель: {_spec.MinSpeed:0} зн/мин · точность {_spec.MinAccuracy:0}%"
+            ? Loc.T($"Цель: {_spec.MinSpeed:0} зн/мин · точность {_spec.MinAccuracy:0}%", $"Goal: {_spec.MinSpeed:0} cpm · accuracy {_spec.MinAccuracy:0}%")
             : "";
         SpeedText.Foreground = _spec.Lesson != null && speed >= _spec.MinSpeed ? Theme.Get("GoodBrush") : Theme.Get("TextBrush");
         AccText.Foreground = _s.Accuracy < (_spec.MinAccuracy > 0 ? _spec.MinAccuracy : 90) ? Theme.Get("BadBrush") : Theme.Get("TextBrush");
@@ -269,7 +290,7 @@ public partial class TrainingView : UserControl
             {
                 stars = speed >= min * 1.4 && acc >= 98 ? 3 : speed >= min * 1.2 && acc >= 96 ? 2 : 1;
             }
-            store.RecordLesson(_spec.LayoutId, _spec.Lesson.Id, speed, acc, stars, passed);
+            store.RecordLesson(_spec.LayoutId, _spec.CourseId, _spec.Lesson.Id, speed, acc, stars, passed);
         }
 
         store.RecordSession(new SessionRecord
@@ -279,6 +300,7 @@ public partial class TrainingView : UserControl
         });
         store.RecordKeys(_spec.LayoutId, _s.KeyTotals, _s.KeyErrors);
         store.Save();
+        ProgressChanged?.Invoke();
 
         ResSpeed.Text = speed.ToString("0");
         ResAcc.Text = acc.ToString("0.#") + "%";
@@ -288,19 +310,19 @@ public partial class TrainingView : UserControl
         {
             if (_passed == true)
             {
-                ResTitle.Text = "Урок пройден";
+                ResTitle.Text = Loc.T("Урок пройден", "Lesson passed");
                 ResStars.Text = new string('★', stars) + new string('☆', 3 - stars);
                 ResNote.Text = "";
             }
             else
             {
-                ResTitle.Text = "Ещё раз";
+                ResTitle.Text = Loc.T("Ещё раз", "Once more");
                 ResStars.Text = "";
                 ResNote.Text = speed < _spec.MinSpeed && acc < _spec.MinAccuracy
-                    ? $"Нужно: {_spec.MinSpeed:0} зн/мин и точность {_spec.MinAccuracy:0}%"
+                    ? Loc.T($"Нужно: {_spec.MinSpeed:0} зн/мин и точность {_spec.MinAccuracy:0}%", $"Required: {_spec.MinSpeed:0} cpm and {_spec.MinAccuracy:0}% accuracy")
                     : speed < _spec.MinSpeed
-                        ? $"Скорость ниже цели: {speed:0} из {_spec.MinSpeed:0} зн/мин"
-                        : $"Точность ниже цели: {acc:0.#}% из {_spec.MinAccuracy:0}%";
+                        ? Loc.T($"Скорость ниже цели: {speed:0} из {_spec.MinSpeed:0} зн/мин", $"Speed below target: {speed:0} of {_spec.MinSpeed:0} cpm")
+                        : Loc.T($"Точность ниже цели: {acc:0.#}% из {_spec.MinAccuracy:0}%", $"Accuracy below target: {acc:0.#}% of {_spec.MinAccuracy:0}%");
             }
             BtnNext.Visibility = _passed == true ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -314,7 +336,37 @@ public partial class TrainingView : UserControl
         Overlay.Visibility = Visibility.Visible;
     }
 
+    // ---------- Размер текста / выход ----------
+
+    void ApplyFont()
+    {
+        double size = Math.Clamp(App.Store.Data.Settings.FontSize, 16, 72);
+        Display.FontSize = size;
+        Display.LineHeight = size * 1.7;
+        Display.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+    }
+
+    void ChangeFont(int delta)
+    {
+        var st = App.Store.Data.Settings;
+        st.FontSize = Math.Clamp(st.FontSize + delta, 16, 72);
+        App.Store.Save();
+        ApplyFont();
+        ScrollToCurrent();
+    }
+
+    /// <summary>Прерывает текущее упражнение (при переходе на другой экран).</summary>
+    public void Abandon()
+    {
+        _timer.Stop();
+        _spec = null;
+        _s = null;
+    }
+
     // ---------- Кнопки ----------
+
+    void FontDown_Click(object sender, RoutedEventArgs e) => ChangeFont(-2);
+    void FontUp_Click(object sender, RoutedEventArgs e) => ChangeFont(2);
 
     void Restart_Click(object sender, RoutedEventArgs e) => Restart();
     void Retry_Click(object sender, RoutedEventArgs e) => Restart();

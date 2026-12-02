@@ -5,6 +5,7 @@ namespace DexterType.Services;
 /// <summary>
 /// Структура курса: ряд за рядом, пара клавиш за парой (левая + правая рука),
 /// после каждой пары — закрепление. Затем заглавные, знаки, цифры, символы и связные тексты.
+/// Названия разделов и подписи — на языке интерфейса (см. Loc).
 /// </summary>
 public static class CourseBuilder
 {
@@ -65,6 +66,9 @@ public static class CourseBuilder
             });
         }
 
+        string NewKeys = Loc.T("Новые клавиши", "New keys");
+        string Review = Loc.T("Закрепление", "Review");
+
         void LetterUnit(string title, string[] chunks, string reviewTitle)
         {
             var unit = NewUnit(title);
@@ -75,78 +79,82 @@ public static class CourseBuilder
                 if (c.Length == 0) continue;
                 learned += c;
                 rowLetters += c;
-                Add(unit, Pretty(c), "Новые клавиши", FingerHint(layout, c), LessonKind.NewKeys, c, learned, 70);
-                Add(unit, Pretty(c), "Закрепление", FingerHint(layout, c), LessonKind.Review, c, learned, 110);
+                Add(unit, Pretty(c), NewKeys, FingerHint(layout, c), LessonKind.NewKeys, c, learned, 70);
+                Add(unit, Pretty(c), Review, FingerHint(layout, c), LessonKind.Review, c, learned, 110);
             }
-            Add(unit, reviewTitle, "Закрепление", "", LessonKind.Review, rowLetters, learned, 160);
+            Add(unit, reviewTitle, Review, "", LessonKind.Review, rowLetters, learned, 160);
         }
 
-        LetterUnit("Домашний ряд", cfg.Home, "Весь ряд");
-        LetterUnit("Верхний ряд", cfg.Top, "Верхний ряд");
-        LetterUnit("Нижний ряд", cfg.Bottom, "Нижний ряд");
+        LetterUnit(Loc.T("Домашний ряд", "Home row"), cfg.Home, Loc.T("Весь ряд", "Whole row"));
+        LetterUnit(Loc.T("Верхний ряд", "Top row"), cfg.Top, Loc.T("Верхний ряд", "Top row"));
+        LetterUnit(Loc.T("Нижний ряд", "Bottom row"), cfg.Bottom, Loc.T("Нижний ряд", "Bottom row"));
 
         // Заглавные: ведущая буква набирается с Shift противоположной руки.
         {
-            var unit = NewUnit("Заглавные буквы");
+            var unit = NewUnit(Loc.T("Заглавные буквы", "Capital letters"));
             string letters = new(learned.Where(char.IsLetter).ToArray());
             string right = new(letters.Where(c => layout.Map[c].Key.Finger >= 4).ToArray());
             string left = new(letters.Where(c => layout.Map[c].Key.Finger <= 3).ToArray());
-            Add(unit, "Заглавные 1", "Левый Shift", "Буква правой рукой — Shift левым мизинцем", LessonKind.Capitals, right, letters, 120);
-            Add(unit, "Заглавные 2", "Правый Shift", "Буква левой рукой — Shift правым мизинцем", LessonKind.Capitals, left, letters, 120);
-            Add(unit, "Заглавные 3", "Оба Shift", "", LessonKind.Capitals, letters, letters, 150);
+            Add(unit, Loc.T("Заглавные 1", "Capitals 1"), Loc.T("Левый Shift", "Left Shift"),
+                Loc.T("Буква правой рукой — Shift левым мизинцем", "Right-hand letter — Shift with left pinky"),
+                LessonKind.Capitals, right, letters, 120);
+            Add(unit, Loc.T("Заглавные 2", "Capitals 2"), Loc.T("Правый Shift", "Right Shift"),
+                Loc.T("Буква левой рукой — Shift правым мизинцем", "Left-hand letter — Shift with right pinky"),
+                LessonKind.Capitals, left, letters, 120);
+            Add(unit, Loc.T("Заглавные 3", "Capitals 3"), Loc.T("Оба Shift", "Both Shift"), "", LessonKind.Capitals, letters, letters, 150);
         }
 
         // Знаки препинания.
         {
-            var unit = NewUnit("Знаки препинания");
+            var unit = NewUnit(Loc.T("Знаки препинания", "Punctuation"));
             string letters = new(learned.Where(char.IsLetter).ToArray());
             foreach (var raw in cfg.Punct)
             {
                 string c = Keep(raw);
                 if (c.Length == 0) continue;
                 punct += c;
-                Add(unit, Pretty(c), "Знаки", Describe(layout, c), LessonKind.Punctuation, c, letters + punct, 110);
+                Add(unit, Pretty(c), Loc.T("Знаки", "Marks"), Describe(layout, c), LessonKind.Punctuation, c, letters + punct, 110);
             }
-            Add(unit, "Все знаки", "Закрепление", "", LessonKind.Punctuation, "", letters + punct, 160);
+            Add(unit, Loc.T("Все знаки", "All marks"), Review, "", LessonKind.Punctuation, "", letters + punct, 160);
         }
 
         // Цифры.
         {
-            var unit = NewUnit("Цифры");
+            var unit = NewUnit(Loc.T("Цифры", "Digits"));
             foreach (var raw in cfg.Digits)
             {
                 string c = Keep(raw);
                 if (c.Length == 0) continue;
                 digits += c;
-                Add(unit, Pretty(c), "Цифры", FingerHint(layout, c), LessonKind.Digits, c, digits, 70);
-                Add(unit, Pretty(c), "Закрепление", FingerHint(layout, c), LessonKind.Digits, c, digits, 100);
+                Add(unit, Pretty(c), Loc.T("Цифры", "Digits"), FingerHint(layout, c), LessonKind.Digits, c, digits, 70);
+                Add(unit, Pretty(c), Review, FingerHint(layout, c), LessonKind.Digits, c, digits, 100);
             }
-            Add(unit, "Все цифры", "Закрепление", "", LessonKind.Digits, "", digits, 140);
+            Add(unit, Loc.T("Все цифры", "All digits"), Review, "", LessonKind.Digits, "", digits, 140);
         }
 
         // Символы.
         {
-            var unit = NewUnit("Символы");
+            var unit = NewUnit(Loc.T("Символы", "Symbols"));
             foreach (var raw in cfg.Symbols)
             {
                 string c = Keep(raw);
                 if (c.Length == 0) continue;
                 symbols += c;
-                Add(unit, Pretty(c), "Символы", Describe(layout, c), LessonKind.Symbols, c, digits + symbols, 80);
+                Add(unit, Pretty(c), Loc.T("Символы", "Symbols"), Describe(layout, c), LessonKind.Symbols, c, digits + symbols, 80);
             }
-            Add(unit, "Все символы", "Закрепление", "", LessonKind.Symbols, "", digits + symbols, 140);
+            Add(unit, Loc.T("Все символы", "All symbols"), Review, "", LessonKind.Symbols, "", digits + symbols, 140);
         }
 
         // Связные тексты.
         {
-            var unit = NewUnit("Предложения и тексты");
+            var unit = NewUnit(Loc.T("Предложения и тексты", "Sentences and texts"));
             int[] sLen = { 140, 200, 260 };
             int[] tLen = { 320, 400, 480 };
             for (int i = 0; i < 3; i++)
-                Add(unit, $"Предложения {i + 1}", "Связный текст", "", LessonKind.Sentences, "", "", sLen[i]);
+                Add(unit, Loc.T($"Предложения {i + 1}", $"Sentences {i + 1}"), Loc.T("Связный текст", "Connected text"), "", LessonKind.Sentences, "", "", sLen[i]);
             for (int i = 0; i < 3; i++)
-                Add(unit, $"Тексты {i + 1}", "Связный текст", "", LessonKind.Texts, "", "", tLen[i]);
-            Add(unit, "Экзамен", "Итоговая проверка", "", LessonKind.Exam, "", "", 560);
+                Add(unit, Loc.T($"Тексты {i + 1}", $"Texts {i + 1}"), Loc.T("Связный текст", "Connected text"), "", LessonKind.Texts, "", "", tLen[i]);
+            Add(unit, Loc.T("Экзамен", "Exam"), Loc.T("Итоговая проверка", "Final test"), "", LessonKind.Exam, "", "", 560);
         }
 
         // Сквозная нумерация и плавная шкала минимальной скорости.
@@ -167,18 +175,52 @@ public static class CourseBuilder
         return units;
     }
 
+    /// <summary>Сквозная нумерация уроков (нужна после любых правок структуры).</summary>
+    public static void Reindex(List<Unit> units)
+    {
+        int i = 0;
+        foreach (var u in units)
+            foreach (var l in u.Lessons)
+                l.Index = i++;
+    }
+
+    /// <summary>
+    /// Добавляет вводный урок с правилами печати в начало курса (если его ещё нет).
+    /// Экран показывается перед первым упражнением и может быть пропущен.
+    /// </summary>
+    public static List<Unit> WithIntro(List<Unit> units)
+    {
+        if (units.Any(u => u.Lessons.Any(l => l.Kind == LessonKind.Intro))) return units;
+
+        var intro = new Unit { Title = Loc.T("Начало", "Getting started") };
+        intro.Lessons.Add(new Lesson
+        {
+            Id = "intro",
+            Title = Loc.T("Правила печати", "Typing rules"),
+            Subtitle = Loc.T("Прочитайте перед началом", "Read before you start"),
+            Kind = LessonKind.Intro,
+            Length = 0,
+            MinSpeed = 0,
+        });
+
+        var list = new List<Unit> { intro };
+        list.AddRange(units);
+        Reindex(list);
+        return list;
+    }
+
     static string Pretty(string chars) => string.Join("  ", chars.Select(c => char.ToUpper(c).ToString()));
 
     static string FingerHint(KeyboardLayout layout, string chars) =>
         string.Join("   ·   ", chars.Where(layout.Map.ContainsKey).Select(c =>
-            $"{char.ToUpper(c)} — {KeyboardLayout.FingerNames[layout.Map[c].Key.Finger].ToLower()}"));
+            $"{char.ToUpper(c)} — {Loc.Finger(layout.Map[c].Key.Finger).ToLower()}"));
 
     static string Describe(KeyboardLayout layout, string chars) =>
         string.Join("   ·   ", chars.Where(layout.Map.ContainsKey).Select(c =>
         {
             var m = layout.Map[c];
             return m.Shift
-                ? $"{c} — Shift + {m.Key.Normal.ToUpper()}"
-                : $"{c} — {KeyboardLayout.FingerNames[m.Key.Finger].ToLower()}";
+                ? $"{c} — {Loc.T("Shift", "Shift")} + {m.Key.Normal.ToUpper()}"
+                : $"{c} — {Loc.Finger(m.Key.Finger).ToLower()}";
         }));
 }

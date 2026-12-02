@@ -26,12 +26,12 @@ public sealed class PracticeView : UserControl
         _root.Children.Clear();
         var settings = store.Data.Settings;
 
-        _root.Children.Add(Ui.Text("Практика", 22, bold: true));
+        _root.Children.Add(Ui.Text(Loc.T("Практика", "Practice"), 22, bold: true));
 
         // Длина упражнения
         int[] lengths = { 100, 200, 400 };
         var lenRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 18) };
-        var lenLabel = Ui.Text("Длина, знаков", 14, "MutedBrush");
+        var lenLabel = Ui.Text(Loc.T("Длина, знаков", "Length, characters"), 14, "MutedBrush");
         lenLabel.VerticalAlignment = VerticalAlignment.Center;
         lenLabel.Margin = new Thickness(0, 0, 14, 0);
         lenRow.Children.Add(lenLabel);
@@ -72,33 +72,35 @@ public sealed class PracticeView : UserControl
 
         SessionSpec Spec(string title, Func<string> factory, int timeLimit = 0, string mode = "practice") => new()
         {
-            Title = title, Subtitle = layout.Name, LayoutId = layout.Id,
+            Title = title, Subtitle = Loc.LayoutName(layout), LayoutId = layout.Id,
             TextFactory = factory, TimeLimit = timeLimit, Mode = mode,
         };
 
         int Len() => settings.PracticeLength;
 
-        Card("Слова", "Частотные слова языка",
-            () => Spec("Слова", () => TextGenerator.PracticeWords(layout, Len(), _rng)));
-        Card("Предложения", "Короткие законченные фразы",
-            () => Spec("Предложения", () => TextGenerator.Sentences(layout, Len(), _rng)));
-        Card("Смешанный текст", "Слова, заглавные, цифры и знаки",
-            () => Spec("Смешанный текст", () => TextGenerator.PracticeMixed(layout, Len(), _rng)));
-        Card("Цифры", "Числовой ряд",
-            () => Spec("Цифры", () => TextGenerator.PracticeNumbers(Len(), _rng)));
-        Card("Работа над ошибками",
-            problems.Length > 0 ? $"Ваши слабые клавиши: {string.Join(" ", problems.Select(char.ToUpper))}" : "Появится после нескольких занятий",
-            () => Spec("Работа над ошибками", () => TextGenerator.PracticeProblems(layout, problems, Len(), _rng)),
+        Card(Loc.T("Слова", "Words"), Loc.T("Частотные слова языка", "Frequent words of the language"),
+            () => Spec(Loc.T("Слова", "Words"), () => TextGenerator.PracticeWords(layout, Len(), _rng)));
+        Card(Loc.T("Предложения", "Sentences"), Loc.T("Короткие законченные фразы", "Short complete phrases"),
+            () => Spec(Loc.T("Предложения", "Sentences"), () => TextGenerator.Sentences(layout, Len(), _rng)));
+        Card(Loc.T("Смешанный текст", "Mixed text"), Loc.T("Слова, заглавные, цифры и знаки", "Words, capitals, digits and marks"),
+            () => Spec(Loc.T("Смешанный текст", "Mixed text"), () => TextGenerator.PracticeMixed(layout, Len(), _rng)));
+        Card(Loc.T("Цифры", "Digits"), Loc.T("Числовой ряд", "Number row"),
+            () => Spec(Loc.T("Цифры", "Digits"), () => TextGenerator.PracticeNumbers(Len(), _rng)));
+        Card(Loc.T("Работа над ошибками", "Error drill"),
+            problems.Length > 0
+                ? Loc.T($"Ваши слабые клавиши: {string.Join(" ", problems.Select(char.ToUpper))}", $"Your weak keys: {string.Join(" ", problems.Select(char.ToUpper))}")
+                : Loc.T("Появится после нескольких занятий", "Appears after a few sessions"),
+            () => Spec(Loc.T("Работа над ошибками", "Error drill"), () => TextGenerator.PracticeProblems(layout, problems, Len(), _rng)),
             problems.Length > 0);
-        Card("Тест на скорость", "60 секунд, без остановки",
-            () => Spec("Тест на скорость", () => TextGenerator.PracticeWords(layout, 700, _rng), 60, "test"));
-        Card("Свой текст", "Вставьте любой текст",
+        Card(Loc.T("Тест на скорость", "Speed test"), Loc.T("60 секунд, без остановки", "60 seconds, non-stop"),
+            () => Spec(Loc.T("Тест на скорость", "Speed test"), () => TextGenerator.PracticeWords(layout, 700, _rng), 60, "test"));
+        Card(Loc.T("Свой текст", "Custom text"), Loc.T("Вставьте любой текст", "Paste any text"),
             () =>
             {
                 var dlg = new CustomTextWindow { Owner = Window.GetWindow(this) };
-                if (dlg.ShowDialog() != true) return Spec("Свой текст", () => "");
+                if (dlg.ShowDialog() != true) return Spec(Loc.T("Свой текст", "Custom text"), () => "");
                 string text = TextGenerator.Sanitize(dlg.Result, layout);
-                return Spec("Свой текст", () => text);
+                return Spec(Loc.T("Свой текст", "Custom text"), () => text);
             });
     }
 }
@@ -116,11 +118,11 @@ public sealed class CustomTextWindow : Window
 
     public CustomTextWindow()
     {
-        Title = "Свой текст";
+        Title = Loc.T("Свой текст", "Custom text");
         Width = 640; Height = 420;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
-        SetResourceReference(BackgroundProperty, "BgBrush");
+        SetResourceReference(BackgroundProperty, "BgSolidBrush");
         _box.SetResourceReference(BackgroundProperty, "PanelBrush");
         _box.SetResourceReference(ForegroundProperty, "TextBrush");
 
@@ -130,10 +132,10 @@ public sealed class CustomTextWindow : Window
         grid.Children.Add(_box);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
-        var ok = Ui.Btn("Начать", () => { Result = _box.Text; DialogResult = true; }, accent: true);
+        var ok = Ui.Btn(Loc.T("Начать", "Start"), () => { Result = _box.Text; DialogResult = true; }, accent: true);
         ok.Margin = new Thickness(0, 0, 8, 0);
         buttons.Children.Add(ok);
-        buttons.Children.Add(Ui.Btn("Отмена", () => DialogResult = false));
+        buttons.Children.Add(Ui.Btn(Loc.T("Отмена", "Cancel"), () => DialogResult = false));
         Grid.SetRow(buttons, 1);
         grid.Children.Add(buttons);
 

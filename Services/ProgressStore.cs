@@ -6,7 +6,7 @@ namespace DexterType.Services;
 public sealed class AppSettings
 {
     public string Layout { get; set; } = "ru";
-    public string Theme { get; set; } = "Dark";
+    public string Theme { get; set; } = "Тёмная";
     public int Difficulty { get; set; } = 1;           // 0 мягкая, 1 обычная, 2 строгая
     public bool ShowKeyboard { get; set; } = true;
     public bool ShowFingerHint { get; set; } = true;
@@ -14,6 +14,15 @@ public sealed class AppSettings
     public int FontSize { get; set; } = 28;
     public bool UnlockAll { get; set; }
     public int PracticeLength { get; set; } = 200;
+    public double BackgroundOpacity { get; set; } = 1.0;   // 0.3 … 1.0
+    public double UiScale { get; set; } = 1.0;             // 0.8 … 1.6
+    public bool SidebarOpen { get; set; } = true;
+    public Dictionary<string, string> LastLesson { get; set; } = new();
+    public List<ThemePalette> CustomThemes { get; set; } = new();
+    public string ContactAuthor { get; set; } = "";
+    public string ContactEmail { get; set; } = "";
+    public string ContactTelegram { get; set; } = "";
+    public string ContactSite { get; set; } = "";
 }
 
 public sealed class LessonRecord
@@ -85,16 +94,26 @@ public sealed class ProgressStore
         catch { /* прогресс не критичен для работы приложения */ }
     }
 
-    static string LKey(string layout, string lessonId) => $"{layout}:{lessonId}";
+    static string LKey(string layout, string course, string lessonId) => $"{layout}|{course}|{lessonId}";
+    static string CKey(string layout, string course) => $"{layout}|{course}";
 
-    public LessonRecord? GetLesson(string layout, string lessonId) =>
-        Data.Lessons.TryGetValue(LKey(layout, lessonId), out var r) ? r : null;
+    public LessonRecord? GetLesson(string layout, string course, string lessonId) =>
+        Data.Lessons.TryGetValue(LKey(layout, course, lessonId), out var r) ? r : null;
 
-    public bool IsPassed(string layout, string lessonId) => GetLesson(layout, lessonId)?.Passed == true;
+    public string? GetLastLesson(string layout, string course) =>
+        Data.Settings.LastLesson.TryGetValue(CKey(layout, course), out var id) ? id : null;
 
-    public void RecordLesson(string layout, string lessonId, double speed, double accuracy, int stars, bool passed)
+    public void SetLastLesson(string layout, string course, string lessonId)
     {
-        var key = LKey(layout, lessonId);
+        Data.Settings.LastLesson[CKey(layout, course)] = lessonId;
+        Save();
+    }
+
+    public bool IsPassed(string layout, string course, string lessonId) => GetLesson(layout, course, lessonId)?.Passed == true;
+
+    public void RecordLesson(string layout, string course, string lessonId, double speed, double accuracy, int stars, bool passed)
+    {
+        var key = LKey(layout, course, lessonId);
         if (!Data.Lessons.TryGetValue(key, out var r)) Data.Lessons[key] = r = new LessonRecord();
         r.Attempts++;
         r.BestSpeed = Math.Max(r.BestSpeed, speed);

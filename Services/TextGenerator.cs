@@ -6,7 +6,17 @@ namespace DexterType.Services;
 /// <summary>Генерирует тексты упражнений. Только обучающий материал, без лишних слов.</summary>
 public static class TextGenerator
 {
-    public static string Generate(Lesson l, KeyboardLayout layout, Random rng) => l.Kind switch
+    public static string Generate(Lesson l, KeyboardLayout layout, Random rng)
+    {
+        if (!string.IsNullOrWhiteSpace(l.CustomText))
+        {
+            string custom = Sanitize(l.CustomText, layout);
+            if (custom.Length > 0) return custom;
+        }
+        return GenerateByKind(l, layout, rng);
+    }
+
+    static string GenerateByKind(Lesson l, KeyboardLayout layout, Random rng) => l.Kind switch
     {
         LessonKind.NewKeys => Words(l.Pool, l.Focus, l.Length, layout, rng, 0.55),
         LessonKind.Review => Words(l.Pool, l.Focus, l.Length, layout, rng, 0.3),
@@ -75,6 +85,7 @@ public static class TextGenerator
     static string Words(string pool, string focus, int length, KeyboardLayout layout, Random rng, double pseudoShare)
     {
         if (pool.Length == 0) pool = focus;
+        if (pool.Length == 0) return Sentences(layout, length, rng);
         var fit = WordBank.Words(layout.Id).Where(w => w.All(pool.Contains)).ToList();
         var focusFit = focus.Length == 0 ? fit : fit.Where(w => w.Any(focus.Contains)).ToList();
         bool haveWords = fit.Count >= 6;

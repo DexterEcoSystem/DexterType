@@ -23,13 +23,13 @@ public sealed class StatsView : UserControl
     public void Refresh(KeyboardLayout layout, ProgressStore store)
     {
         _root.Children.Clear();
-        _root.Children.Add(Ui.Text("Статистика", 22, bold: true));
-        _root.Children.Add(Ui.Text(layout.Name, 13, "MutedBrush"));
+        _root.Children.Add(Ui.Text(Loc.T("Статистика", "Statistics"), 22, bold: true));
+        _root.Children.Add(Ui.Text(Loc.LayoutName(layout), 13, "MutedBrush"));
 
         var hist = store.Data.History.Where(h => h.Layout == layout.Id).ToList();
         if (hist.Count == 0)
         {
-            var empty = Ui.Text("Пока нет данных — пройдите первый урок.", 15, "MutedBrush");
+            var empty = Ui.Text(Loc.T("Пока нет данных — пройдите первый урок.", "No data yet — complete your first lesson."), 15, "MutedBrush");
             empty.Margin = new Thickness(0, 24, 0, 0);
             _root.Children.Add(empty);
             return;
@@ -38,22 +38,25 @@ public sealed class StatsView : UserControl
         double totalSec = hist.Sum(h => h.Seconds);
         var recent = hist.TakeLast(20).ToList();
         var summary = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 18, 0, 18) };
-        summary.Children.Add(Ui.StatBlock(hist.Count.ToString(), "занятий"));
-        summary.Children.Add(Ui.StatBlock(totalSec >= 3600 ? $"{(int)totalSec / 3600} ч {(int)totalSec % 3600 / 60} мин" : $"{(int)totalSec / 60} мин", "всего времени"));
-        summary.Children.Add(Ui.StatBlock(hist.Max(h => h.Speed).ToString("0"), "лучшая скорость, зн/мин", "GoodBrush"));
-        summary.Children.Add(Ui.StatBlock(recent.Average(h => h.Speed).ToString("0"), "средняя (последние 20)"));
-        summary.Children.Add(Ui.StatBlock(recent.Average(h => h.Accuracy).ToString("0.#") + "%", "точность (последние 20)"));
-        summary.Children.Add(Ui.StatBlock(store.Streak().ToString(), "дней подряд"));
+        summary.Children.Add(Ui.StatBlock(hist.Count.ToString(), Loc.T("занятий", "sessions")));
+        summary.Children.Add(Ui.StatBlock(
+            totalSec >= 3600 ? Loc.T($"{(int)totalSec / 3600} ч {(int)totalSec % 3600 / 60} мин", $"{(int)totalSec / 3600} h {(int)totalSec % 3600 / 60} min")
+                             : Loc.T($"{(int)totalSec / 60} мин", $"{(int)totalSec / 60} min"),
+            Loc.T("всего времени", "total time")));
+        summary.Children.Add(Ui.StatBlock(hist.Max(h => h.Speed).ToString("0"), Loc.T("лучшая скорость, зн/мин", "best speed, cpm"), "GoodBrush"));
+        summary.Children.Add(Ui.StatBlock(recent.Average(h => h.Speed).ToString("0"), Loc.T("средняя (последние 20)", "average (last 20)")));
+        summary.Children.Add(Ui.StatBlock(recent.Average(h => h.Accuracy).ToString("0.#") + "%", Loc.T("точность (последние 20)", "accuracy (last 20)")));
+        summary.Children.Add(Ui.StatBlock(store.Streak().ToString(), Loc.T("дней подряд", "days in a row")));
         _root.Children.Add(Ui.Card(summary));
 
         // График скорости
-        var chartTitle = Ui.Text("Скорость, последние 30 занятий", 16, bold: true);
+        var chartTitle = Ui.Text(Loc.T("Скорость, последние 30 занятий", "Speed, last 30 sessions"), 16, bold: true);
         chartTitle.Margin = new Thickness(0, 22, 0, 10);
         _root.Children.Add(chartTitle);
         _root.Children.Add(Ui.Card(BuildChart(hist.TakeLast(30).Select(h => h.Speed).ToList()), 14));
 
         // Проблемные клавиши
-        var keysTitle = Ui.Text("Проблемные клавиши", 16, bold: true);
+        var keysTitle = Ui.Text(Loc.T("Проблемные клавиши", "Problem keys"), 16, bold: true);
         keysTitle.Margin = new Thickness(0, 22, 0, 10);
         _root.Children.Add(keysTitle);
 
@@ -61,7 +64,7 @@ public sealed class StatsView : UserControl
         var keysPanel = new StackPanel();
         if (problems.Count == 0)
         {
-            keysPanel.Children.Add(Ui.Text("Ошибок пока недостаточно для анализа.", 14, "MutedBrush"));
+            keysPanel.Children.Add(Ui.Text(Loc.T("Ошибок пока недостаточно для анализа.", "Not enough errors to analyse yet."), 14, "MutedBrush"));
         }
         else
         {
@@ -83,7 +86,7 @@ public sealed class StatsView : UserControl
                 Grid.SetColumn(track, 1);
                 row.Children.Add(track);
 
-                var lbl = Ui.Text($"{p.Rate * 100:0.#}%  ({p.Errors} из {p.Total})", 13, "MutedBrush");
+                var lbl = Ui.Text(Loc.T($"{p.Rate * 100:0.#}%  ({p.Errors} из {p.Total})", $"{p.Rate * 100:0.#}%  ({p.Errors} of {p.Total})"), 13, "MutedBrush");
                 lbl.Margin = new Thickness(12, 0, 0, 0);
                 Grid.SetColumn(lbl, 2);
                 row.Children.Add(lbl);

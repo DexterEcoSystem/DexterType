@@ -11,7 +11,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         Store = ProgressStore.Load();
-        Theme.Apply(Store.Data.Settings.Theme);
+        Theme.Apply(Store.Data.Settings);
         base.OnStartup(e);
     }
 }

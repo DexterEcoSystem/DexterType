@@ -16,8 +16,10 @@
             <!-- Заголовок -->
             <DockPanel Grid.Row="0">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Заново  (Esc)" Style="{StaticResource FlatButton}" Click="Restart_Click" Margin="0,0,8,0"/>
-                    <Button Content="К урокам" Style="{StaticResource FlatButton}" Click="Exit_Click"/>
+                    <Button x:Name="FontDownBtn" Content="A−" Style="{StaticResource FlatButton}" Click="FontDown_Click" Margin="0,0,4,0" ToolTip="Меньше текст"/>
+                    <Button x:Name="FontUpBtn" Content="A+" Style="{StaticResource FlatButton}" Click="FontUp_Click" Margin="0,0,14,0" ToolTip="Больше текст"/>
+                    <Button x:Name="RestartBtn" Content="Заново  (Esc)" Style="{StaticResource FlatButton}" Click="Restart_Click" Margin="0,0,8,0"/>
+                    <Button x:Name="ExitBtn" Content="К урокам" Style="{StaticResource FlatButton}" Click="Exit_Click"/>
                 </StackPanel>
                 <StackPanel>
                     <TextBlock x:Name="TitleText" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
@@ -30,19 +32,19 @@
                 <StackPanel Orientation="Horizontal">
                     <StackPanel Margin="0,0,34,0">
                         <TextBlock x:Name="SpeedText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="зн/мин" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                        <TextBlock x:Name="SpeedUnit" Text="зн/мин" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,34,0">
                         <TextBlock x:Name="AccText" Text="100%" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="точность" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                        <TextBlock x:Name="AccUnit" Text="точность" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,34,0">
                         <TextBlock x:Name="ErrText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="ошибки" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                        <TextBlock x:Name="ErrUnit" Text="ошибки" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,34,0">
                         <TextBlock x:Name="TimeText" Text="0:00" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="время" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                        <TextBlock x:Name="TimeUnit" Text="время" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
                     <TextBlock x:Name="GoalText" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource MutedBrush}"/>
                 </StackPanel>
@@ -87,15 +89,15 @@
                     <UniformGrid Columns="3" Margin="0,6,0,0">
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock x:Name="ResSpeed" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock Text="зн/мин" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock x:Name="ResSpeedUnit" Text="зн/мин" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock x:Name="ResAcc" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock Text="точность" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock x:Name="ResAccUnit" Text="точность" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock x:Name="ResTime" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock Text="время" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock x:Name="ResTimeUnit" Text="время" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
                         </StackPanel>
                     </UniformGrid>
                     <TextBlock x:Name="ResNote" FontSize="14" HorizontalAlignment="Center" TextAlignment="Center"
@@ -103,7 +105,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
                         <Button x:Name="BtnRetry" Content="Повторить" Style="{StaticResource FlatButton}" Click="Retry_Click" Margin="0,0,8,0"/>
                         <Button x:Name="BtnNext" Content="Далее  (Enter)" Style="{StaticResource AccentButton}" Click="Next_Click" Margin="0,0,8,0"/>
-                        <Button Content="К урокам" Style="{StaticResource FlatButton}" Click="Exit_Click"/>
+                        <Button x:Name="ExitBtn2" Content="К урокам" Style="{StaticResource FlatButton}" Click="Exit_Click"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
